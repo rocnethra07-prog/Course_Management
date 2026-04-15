@@ -43,7 +43,7 @@ public class InstructorController {
                     break;
                 case "4":
                     new StudentController(currentUser).start();
-                    break;
+                    return;
                 case "0":
                     back = true;
                     break;

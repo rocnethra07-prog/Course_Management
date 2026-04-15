@@ -1,14 +1,16 @@
 package service;
 
 import dto.Course;
+import dto.Lesson;
 import repository.CourseRepo;
+import repository.LessonRepo;
 
+import java.util.List;
 import java.util.Set;
 
 public class CourseService {
 
-    private CourseRepo courseRepo = new CourseRepo();
-
+    private static CourseRepo courseRepo = new CourseRepo();
     public boolean deleteCourse(Course course){
         return courseRepo.deleteCourseInRepo(course);
     }
@@ -20,6 +22,5 @@ public class CourseService {
         course.setCategories(categories);
         return true;
     }
-
 
 }

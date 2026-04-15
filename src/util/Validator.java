@@ -1,5 +1,7 @@
 package util;
 
+import java.net.URL;
+
 public class Validator {
 
     public static boolean isValidName(String name){
@@ -27,5 +29,34 @@ public class Validator {
             return false;
         }
     }
+
+    public static boolean isValidURL(String url){
+        try{
+            new URL(url).toURI();
+
+            return true;
+        }
+        catch (Exception e){
+            return false;
+        }
+    }
+
+    public static boolean isValidLink(String url){
+        return isValidURL(url);
+    }
+
+    public static boolean isValidVideo(String url){
+        if(!isValidURL(url)) return false;
+
+        String lower = url.toLowerCase();
+        return lower.contains("youtube.com") || lower.contains("youtu.be");
+    }
+
+    public static boolean isValidPDF(String url){
+        if(!isValidURL(url)) return false;
+
+        return url.toLowerCase().endsWith(".pdf");
+    }
+
 
 }

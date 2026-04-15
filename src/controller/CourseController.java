@@ -2,7 +2,8 @@ package controller;
 
 import dto.*;
 import service.CourseService;
-import util.Validator;
+import service.LessonService;
+import util.*;
 
 import java.util.HashSet;
 import java.util.Scanner;
@@ -12,6 +13,7 @@ public class CourseController {
 
     private final Course currentCourse ;
     private final CourseService courseService = new CourseService();
+    private final LessonService lessonService = new LessonService();
     private final Scanner sc = new Scanner(System.in);
 
     public CourseController(Course course){
@@ -40,7 +42,10 @@ public class CourseController {
                     updateCourse();
                     break;
                 case "3":
-                    deleteCourse();
+                    boolean isDeleted = deleteCourse();
+                    if(isDeleted){
+                        back = true;
+                    }
                     break;
                 case "4":
                     manageLessons();
@@ -113,7 +118,7 @@ public class CourseController {
                 String addCategories = sc.nextLine().trim();
                 if(!addCategories.isEmpty()){
                     for(String category : addCategories.split(",")){
-                        categories.add(category.trim());
+                        currentCourse.addCategory(category);
                     }
                 }
                 break;
@@ -122,7 +127,7 @@ public class CourseController {
                 String removeStr = sc.nextLine().trim();
                 if(!removeStr.isEmpty()){
                     for(String category : removeStr.split(",")){
-                        categories.remove(category.trim());
+                        currentCourse.removeCategory(category);
                     }
                 }
                 break;
@@ -147,9 +152,9 @@ public class CourseController {
         }
     }
 
-    public void deleteCourse(){
+    public boolean deleteCourse(){
 
-        boolean deleted = false ;
+        boolean deleted ;
 
         while(true) {
             System.out.print("Are you sure? This will delete all lessons too. (y/n): ");
@@ -161,7 +166,7 @@ public class CourseController {
                     break;
                 case "n":
                     System.out.println("Cancelled");
-                    break;
+                    return false;
                 default:
                     System.out.println("Wrong input.");
                     continue;
@@ -171,11 +176,234 @@ public class CourseController {
         if (deleted) {
             System.out.println("Course deleted.");
         }
+
+        return deleted;
     }
 
     public void manageLessons(){
 
-        System.out.println("\n Managing Lessons");
+        boolean back = false;
+        while(!back) {
+            System.out.println("\n Managing Lessons");
+            System.out.println("1. List Lessons");
+            System.out.println("2. Add Lesson");
+            System.out.println("3. Edit Lesson");
+            System.out.println("4. Delete Lesson");
+            System.out.println("5. Manage Resources");
+            System.out.println("0. Back");
+
+            System.out.print("Choose: ");
+            switch (sc.nextLine().trim()) {
+                case "1":
+                    listLessons(currentCourse);
+                    break;
+                case "2":
+                    addLesson(currentCourse);
+                    break;
+                case "3":
+                    editLesson(currentCourse);
+                    break;
+                case "4":
+                    deleteLesson(currentCourse);
+                    break;
+                case "5":
+                    manageResourcesMenu(currentCourse);
+                    break;
+                case "0":
+                    back = true;
+                    break;
+                default:
+                    System.out.println("Invalid choice. Please try again.");
+            }
+        }
+    }
+
+
+    public void listLessons(Course course){
+        System.out.println("Lessons in \""+ course.getTitle() + "\" :");
+        Set<Lesson> lessonSet = lessonService.getLessons(course.getId());
+        if(lessonSet.isEmpty()){
+            System.out.println("No lessons in this course");
+            return;
+        }
+
+        for (Lesson lesson : lessonSet) {
+            System.out.println(lesson);
+        }
+    }
+
+    public void addLesson(Course course){
+        System.out.print("Title: ");
+        String title = sc.nextLine().trim();
+
+        System.out.print("Content: ");
+        String content = sc.nextLine().trim();
+
+        lessonService.addLesson(currentCourse.getId(),title, content);
+
+        System.out.println("Lesson added.");
+    }
+
+    public void deleteLesson(Course course){
+        listLessons(course);
+        System.out.print("Enter Lesson ID to delete : ");
+        String lessonId = sc.nextLine().trim();
+
+        boolean deleted = lessonService.deleteLesson(course.getId(), lessonId);
+
+        if(deleted){
+            System.out.println("Lesson deleted.");
+        } else {
+            System.out.println("Lesson not found.");
+        }
+    }
+
+    public void editLesson(Course course){
+        listLessons(course);
+
+        System.out.print("Enter Lesson ID to delete : ");
+        String lessonId = sc.nextLine().trim();
+
+        Lesson lesson = lessonService.findLesson(currentCourse.getId() , lessonId);
+        if(lesson == null){
+            System.out.println("Lesson not found");
+            return;
+        }
+
+        System.out.print("New title: ");
+        String title = sc.nextLine();
+
+        System.out.print("New content: ");
+        String content = sc.nextLine();
+
+        boolean updated = lessonService.updateLesson(course.getId(),lessonId,title,content);
+
+        if(updated){
+            System.out.println("Lesson updated.");
+        }
 
     }
+
+    public void manageResourcesMenu(Course course){
+
+        listLessons(course);
+        System.out.print("Enter lesson ID to manage resources : ");
+        String lessonId = sc.nextLine().trim();
+
+        Lesson lesson = lessonService.findLesson(course.getId(),lessonId);
+        if(lesson == null){
+            System.out.println("Lesson not found");
+            return;
+        }
+
+        boolean back = false;
+        while(!back){
+            System.out.println("Manage resources of \"" + lesson.getTitle() + "\" : ");
+            System.out.println("1. View resources");
+            System.out.println("2. Open Resource");
+            System.out.println("3. Add resource ");
+            System.out.println("4. Remove resource");
+            System.out.println("0. Back");
+
+            System.out.print("Choose: ");
+            switch(sc.nextLine().trim()){
+                case "1":
+                    viewResources(lesson);
+                    break;
+                case "2":
+                    openResource(lesson);
+                    break;
+                case "3":
+                    addResource(course.getId(), lesson);
+                    break;
+                case "4":
+                    deleteResource(course.getId(), lesson);
+                    break;
+                case "0":
+                    back = true;
+                    break;
+                default:
+                    System.out.println("Invalid choice. Please try again");
+            }
+        }
+    }
+
+    private void viewResources(Lesson lesson){
+        Set<Resource> resources = lesson.getResourceList();
+
+        if(resources == null || resources.isEmpty()){
+            System.out.println("No resources in this lesson.");
+            return;
+        }
+
+        for(Resource resource : resources){
+            System.out.println(resource);
+        }
+    }
+
+    private void openResource(Lesson lesson){
+
+        viewResources(lesson);
+
+        System.out.print("Enter Resource ID to open: ");
+        String id = sc.nextLine().trim();
+
+        for(Resource r : lesson.getResourceList()){
+            if(r.getId().equals(id)){
+                ResourceOpener.open(r.getUrl());
+                return;
+            }
+        }
+
+        System.out.println("Resource not found.");
+    }
+
+    private void addResource(String courseId, Lesson lesson){
+
+        System.out.print("Enter Resource Type (VIDEO/PDF/LINK): ");
+        String type = sc.nextLine().trim();
+
+        String url;
+
+        while(true){
+            System.out.print("Enter URL: ");
+            url = sc.nextLine().trim();
+
+            boolean valid = switch(type.toUpperCase()){
+                case "PDF" -> Validator.isValidPDF(url);
+                case "VIDEO" -> Validator.isValidVideo(url);
+                case "LINK" -> Validator.isValidLink(url);
+                default -> false;
+            };
+
+            if(valid) break;
+
+            System.out.println("Invalid " + type + " URL. Try again.");
+        }
+
+        boolean added = lessonService.addResource(courseId, lesson.getId(), url, type);
+
+        if(added){
+            System.out.println("Resource added.");
+        } else {
+            System.out.println("Failed to add resource.");
+        }
+    }
+
+    private void deleteResource(String courseId, Lesson lesson){
+
+        viewResources(lesson);
+
+        System.out.print("Enter Resource ID to delete: ");
+        String resourceId = sc.nextLine().trim();
+
+        boolean deleted = lessonService.deleteResource(courseId, lesson.getId(), resourceId);
+
+        if(deleted){
+            System.out.println("Resource deleted.");
+        } else {
+            System.out.println("Resource not found.");
+        }
+    }
+
 }

@@ -46,14 +46,14 @@ public class StudentController {
                     enrollCourse();
                     break;
                 case "4":
-//                    openCourse();
+                    openCourse();
                     break;
                 case "5":
                     viewEnrolledCourses();
                     break;
                 case "6":
                     new InstructorController(currentUser).start();
-                    break;
+                    return;
                 case "0":
                     back = true;
                     break;

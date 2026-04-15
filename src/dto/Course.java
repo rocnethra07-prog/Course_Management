@@ -2,7 +2,6 @@ package dto;
 
 import util.IdGenerator;
 
-import java.util.HashSet;
 import java.util.Set;
 
 public class Course {
@@ -36,12 +35,12 @@ public class Course {
         return categories;
     }
 
-    public boolean addCategory(String newCategory){
-        return this.categories.add(newCategory);
+    public void addCategory(String newCategory){
+        this.categories.add(newCategory);
     }
 
-    public boolean removeCategory(String category){
-        return this.categories.remove(category);
+    public void removeCategory(String category){
+        this.categories.remove(category);
     }
 
     public String getId(){
@@ -71,22 +70,6 @@ public class Course {
     public User getInstructor() {
         return instructor;
     }
-
-    public void setInstructor(User instructor) {
-        this.instructor = instructor;
-    }
-
-//    public Set<User> getStudents(){
-//        return students;
-//    }
-//
-//    public boolean addStudent(User u){
-//        return this.students.add(u);
-//    }
-//
-//    public boolean removeStudent(User u){
-//        return this.students.remove(u);
-//    }
 
     public String toString() {
         return "[ ID: " + id + " | Title: " + title + " | Price: "
