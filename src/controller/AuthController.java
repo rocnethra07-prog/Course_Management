@@ -74,10 +74,14 @@ public class AuthController {
 
         User user = authService.login(email, password);
 
-        if(user == null){
-            System.out.println("Invalid credentials. ");
-        }
-        else{
+//        if(user == null){
+//            System.out.println("Invalid credentials. ");
+//        }
+//        else{
+//            System.out.println("Welcome back " + user.getName());
+//        }
+
+        if(user != null){
             System.out.println("Welcome back " + user.getName());
         }
 

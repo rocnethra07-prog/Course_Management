@@ -3,6 +3,8 @@ package service;
 import dto.*;
 import repository.UserRepo;
 
+import java.util.Scanner;
+
 public class AuthService {
 
     private final UserRepo userRepo = new UserRepo();
@@ -13,11 +15,24 @@ public class AuthService {
             System.out.println("User not found, Please sign in");
             return null;
         }
+        Scanner sc = new Scanner(System.in);
 
-        if (!u.getPassword().equals(password)) {
-            System.out.println("Wrong password.");
+        int i=1;
+        while(i<=3) {
+            if(u.getPassword().equals(password)){
+                break;
+            }
+            System.out.println("Wrong password. Try again");
+            System.out.println("Password : ");
+            password = sc.nextLine().trim();
+            i++;
+        }
+
+        if(!u.getPassword().equals(password)){
+            System.out.println("Invalid Credentials.");
             return null;
         }
+
         return u;
     }
 
@@ -25,7 +40,6 @@ public class AuthService {
         User u = userRepo.findUserByEmail(email);
 
         if (u != null) {
-            System.out.println("User already exists. Try log in");
             return null;
         }
 

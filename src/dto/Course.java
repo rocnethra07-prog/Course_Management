@@ -11,7 +11,7 @@ public class Course {
     private String description;
     private double price;
     private User instructor;
-    private Set<User> students;
+//    private Set<User> students;
     private Set<String> categories;
 
     public Course(String title, String description, Set<String> categories,double price, User u){
@@ -19,7 +19,7 @@ public class Course {
         this.description = description;
         this.instructor = u;
         this.price = price;
-        this.students = new HashSet<>();
+//        this.students = new HashSet<>();
         this.categories= categories;
         this.id = IdGenerator.generateCourseID();
     }
@@ -76,17 +76,17 @@ public class Course {
         this.instructor = instructor;
     }
 
-    public Set<User> getStudents(){
-        return students;
-    }
-
-    public boolean addStudent(User u){
-        return this.students.add(u);
-    }
-
-    public boolean removeStudent(User u){
-        return this.students.remove(u);
-    }
+//    public Set<User> getStudents(){
+//        return students;
+//    }
+//
+//    public boolean addStudent(User u){
+//        return this.students.add(u);
+//    }
+//
+//    public boolean removeStudent(User u){
+//        return this.students.remove(u);
+//    }
 
     public String toString() {
         return "[ ID: " + id + " | Title: " + title + " | Price: "

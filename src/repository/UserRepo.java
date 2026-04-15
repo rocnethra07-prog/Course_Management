@@ -4,7 +4,7 @@ import dto.User;
 import java.util.*;
 
 public class UserRepo {
-    private static Set<User> users = new HashSet<>();
+    private final static Set<User> users = new HashSet<>();
 
     public boolean addUser(User user){
         return users.add(user);

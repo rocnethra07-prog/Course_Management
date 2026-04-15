@@ -50,7 +50,7 @@ public class User {
     }
 
     public int hashCode() {
-        return Objects.hash(email);
+        return Objects.hash(id);
     }
 
     @Override
@@ -60,7 +60,7 @@ public class User {
         if (!(obj instanceof User u)) {
             return false;
         }
-        return Objects.equals(this.email, u.email);
+        return Objects.equals(this.id, u.id);
     }
 
 }

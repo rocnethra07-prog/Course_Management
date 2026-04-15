@@ -27,17 +27,24 @@ public class CourseController {
             System.out.println("2. Edit Course");
             System.out.println("3. Delete Course");
             System.out.println("4. Manage Lessons");
+            System.out.println("5. Manage Assignments");
             System.out.println("0. Back");
+
+            System.out.print("Choose : ");
 
             switch(sc.nextLine().trim()){
                 case "1":
                     viewCourseDetails();
+                    break;
                 case "2":
                     updateCourse();
+                    break;
                 case "3":
                     deleteCourse();
+                    break;
                 case "4":
                     manageLessons();
+                    break;
                 case "0":
                     back = true;
                     break;

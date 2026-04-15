@@ -36,4 +36,25 @@ public class CourseRepo {
         return courses.removeIf(course -> c.equals(course));
     }
 
+    public List<Course> findCoursesByCategory(String category){
+        return courses.stream()
+                .filter(course -> course.getCategories().stream()
+                        .anyMatch(cat -> cat.toLowerCase().contains(category)))
+                .toList();
+    }
+
+    public List<Course> findCoursesByMaxPrice(double maxPrice){
+            return courses.stream()
+                    .filter(course -> course.getPrice() <= maxPrice)
+            .toList();
+    }
+
+    public List<Course> findCoursesByCategoryAndPrice(String category, double maxPrice) {
+        return courses.stream()
+                .filter(course -> course.getCategories().stream()
+                        .anyMatch(cat -> cat.toLowerCase().contains(category)))
+                .filter(course -> course.getPrice() <= maxPrice)
+                .collect(Collectors.toList());
+    }
+
 }
