@@ -1,6 +1,6 @@
 package repository;
 
-import dto.User;
+import model.User;
 import java.util.*;
 
 public class UserRepo {

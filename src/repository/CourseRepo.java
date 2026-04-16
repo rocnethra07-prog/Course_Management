@@ -1,7 +1,7 @@
 package repository;
 
-import dto.Course;
-import dto.User;
+import model.Course;
+import model.User;
 
 import java.util.ArrayList;
 import java.util.List;

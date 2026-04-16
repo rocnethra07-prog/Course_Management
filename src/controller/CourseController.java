@@ -1,6 +1,6 @@
 package controller;
 
-import dto.*;
+import model.*;
 import service.CourseService;
 import service.LessonService;
 import util.*;
@@ -344,6 +344,9 @@ public class CourseController {
     private void openResource(Lesson lesson){
 
         viewResources(lesson);
+        if(lesson.getResourceList().isEmpty()){
+            return;
+        }
 
         System.out.print("Enter Resource ID to open: ");
         String id = sc.nextLine().trim();

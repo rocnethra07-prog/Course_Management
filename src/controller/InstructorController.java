@@ -1,8 +1,8 @@
 package controller;
-import dto.User;
+import model.User;
 import service.InstructorService;
 import util.Validator;
-import dto.Course;
+import model.Course;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Scanner;

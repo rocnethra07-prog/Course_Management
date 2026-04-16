@@ -1,14 +1,12 @@
 package service;
 
-import dto.Course;
-import dto.Enrollment;
-import dto.User;
+import model.Course;
+import model.Enrollment;
+import model.User;
 import repository.CourseRepo;
 import repository.EnrollmentRepo;
 
-import java.util.Collections;
 import java.util.List;
-import java.util.stream.Collectors;
 
 public class StudentService {
 
@@ -33,11 +31,6 @@ public class StudentService {
                 .map(e -> e.getCourse())
                 .toList();
     }
-//
-//    public List<Course> getEnrolled(User user){
-//        return getAllCourses().stream()
-//                .filter(course -> isEnrolled(course, user)).toList();
-//    }
 
     public List<Course> getEnrollableCourses(User user){
         return getAllCourses().stream().filter(course -> !isEnrolled(course, user) && !isInstructor(course, user)).toList();
@@ -59,14 +52,16 @@ public class StudentService {
         return enrollmentRepo.addEnrollment(new Enrollment(user, course));
     }
 
+    public Enrollment getEnrollment(User user, Course course){
+        return enrollmentRepo.find(user,course);
+    }
     public List<Course> searchByCategory(String category){
         return courseRepo.findCoursesByCategory(category.toLowerCase());
     }
 
-    public List<Course> searchByMaxPrice(double price){
+    public List<Course> searchByMaxPrice(double price) {
         return courseRepo.findCoursesByMaxPrice(price);
     }
-
 
     public List<Course> searchByCategoryAndPrice(String category, double maxPrice) {
         return courseRepo.findCoursesByCategoryAndPrice(category, maxPrice);

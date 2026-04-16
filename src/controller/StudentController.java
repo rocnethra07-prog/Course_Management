@@ -1,9 +1,9 @@
 package controller;
 
-import dto.Course;
-import dto.User;
+import model.Course;
+import model.Enrollment;
+import model.User;
 import service.StudentService;
-import util.Printer;
 import util.Validator;
 
 import java.util.List;
@@ -251,6 +251,38 @@ public class StudentController {
         for (Course course : enrolled) {
             System.out.println(course);
         }
+    }
+
+
+    public void openCourse(){
+        System.out.println("\n--- My Enrolled Courses ---");
+        List<Course> enrolled = studentService.getEnrolledCourses(currentUser);
+
+        if(enrolled.isEmpty()){
+            System.out.println("You are not enrolled in any course");
+            return;
+        }
+
+        for (Course c : enrolled) {
+            System.out.println(c);
+        }
+
+        System.out.print("Enter Course ID: ");
+        String id = sc.nextLine();
+
+        Course course = enrolled.stream()
+                .filter(c -> c.getId().equals(id))
+                .findFirst()
+                .orElse(null);
+
+        if (course == null) {
+            System.out.println("Invalid ID");
+            return;
+        }
+
+        Enrollment enrollment = studentService.getEnrollment(currentUser, course);
+        new LearningProgressController(enrollment).start();
+
     }
 
 }

@@ -1,6 +1,6 @@
 package repository;
 
-import dto.Lesson;
+import model.Lesson;
 
 import java.util.*;
 

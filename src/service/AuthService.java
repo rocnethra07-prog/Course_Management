@@ -1,6 +1,6 @@
 package service;
 
-import dto.*;
+import model.*;
 import repository.UserRepo;
 
 import java.util.Scanner;

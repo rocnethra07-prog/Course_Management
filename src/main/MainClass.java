@@ -3,7 +3,7 @@ package main;
 import controller.AuthController;
 import controller.InstructorController;
 import controller.StudentController;
-import dto.User;
+import model.User;
 
 import java.util.Scanner;
 

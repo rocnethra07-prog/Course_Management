@@ -1,7 +1,7 @@
 package service;
 
-import dto.Lesson;
-import dto.Resource;
+import model.Lesson;
+import model.Resource;
 import repository.LessonRepo;
 
 import java.util.Set;
@@ -49,4 +49,5 @@ public class LessonService {
 
         return lesson.removeResource(resourceId);
     }
+
 }

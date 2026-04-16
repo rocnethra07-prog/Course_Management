@@ -1,6 +1,6 @@
 package controller;
 
-import dto.*;
+import model.*;
 import service.AuthService;
 import util.Validator;
 

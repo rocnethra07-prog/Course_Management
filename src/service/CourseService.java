@@ -1,11 +1,8 @@
 package service;
 
-import dto.Course;
-import dto.Lesson;
+import model.Course;
 import repository.CourseRepo;
-import repository.LessonRepo;
 
-import java.util.List;
 import java.util.Set;
 
 public class CourseService {

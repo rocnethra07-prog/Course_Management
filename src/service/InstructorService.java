@@ -1,7 +1,7 @@
 package service;
 import java.util.*;
-import dto.User;
-import dto.Course;
+import model.User;
+import model.Course;
 import repository.CourseRepo;
 
 public class InstructorService {
