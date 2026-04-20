@@ -13,4 +13,7 @@ public class Fill {
         System.out.println(question + "(fill in the blank): ");
     }
 
+    public boolean checkAnswer(String answerInput){
+        return this.answer.equals(answerInput);
+    }
 }

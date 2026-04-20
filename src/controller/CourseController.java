@@ -1,19 +1,19 @@
 package controller;
 
 import model.*;
+import service.AssignmentService;
 import service.CourseService;
 import service.LessonService;
 import util.*;
 
-import java.util.HashSet;
-import java.util.Scanner;
-import java.util.Set;
+import java.util.*;
 
 public class CourseController {
 
     private final Course currentCourse ;
     private final CourseService courseService = new CourseService();
     private final LessonService lessonService = new LessonService();
+    private final AssignmentService assignmentService = new AssignmentService();
     private final Scanner sc = new Scanner(System.in);
 
     public CourseController(Course course){
@@ -49,6 +49,9 @@ public class CourseController {
                     break;
                 case "4":
                     manageLessons();
+                    break;
+                case "5":
+                    manageAssignments();
                     break;
                 case "0":
                     back = true;
@@ -118,7 +121,7 @@ public class CourseController {
                 String addCategories = sc.nextLine().trim();
                 if(!addCategories.isEmpty()){
                     for(String category : addCategories.split(",")){
-                        currentCourse.addCategory(category);
+                        currentCourse.addCategory(category.trim());
                     }
                 }
                 break;
@@ -127,7 +130,7 @@ public class CourseController {
                 String removeStr = sc.nextLine().trim();
                 if(!removeStr.isEmpty()){
                     for(String category : removeStr.split(",")){
-                        currentCourse.removeCategory(category);
+                        currentCourse.removeCategory(category.trim());
                     }
                 }
                 break;
@@ -261,7 +264,7 @@ public class CourseController {
     public void editLesson(Course course){
         listLessons(course);
 
-        System.out.print("Enter Lesson ID to delete : ");
+        System.out.print("Enter Lesson ID to edit : ");
         String lessonId = sc.nextLine().trim();
 
         Lesson lesson = lessonService.findLesson(currentCourse.getId() , lessonId);
@@ -406,6 +409,287 @@ public class CourseController {
             System.out.println("Resource deleted.");
         } else {
             System.out.println("Resource not found.");
+        }
+    }
+
+
+
+    public void manageAssignments(){
+        System.out.println("\nManaging Assignments of " + currentCourse.getTitle());
+        boolean back = false;
+
+        while(!back){
+            System.out.println("\nAssignment Menu");
+            System.out.println("1. List Assignments");
+            System.out.println("2. Add Assignment");
+            System.out.println("3. Remove Assignment");
+            System.out.println("0. Back");
+
+            System.out.print("Choose: ");
+            switch (sc.nextLine().trim()){
+                case "1":
+                    listAssignments(currentCourse);
+                    break;
+                case "2":
+                    addAssignment(currentCourse);
+                    break;
+                case "3":
+                    removeAssignment(currentCourse);
+                    break;
+                case "0":
+                    back = true;
+                    break;
+                default:
+                    System.out.println("Invalid choice. Please try again");
+            }
+        }
+    }
+
+    public void listAssignments(Course course){
+        Set<Assignment> assignmentSet = assignmentService.getAssignments(course.getId());
+
+        if(assignmentSet.isEmpty()){
+            System.out.println("No assignments in this course");
+            return;
+        }
+
+        for(Assignment a : assignmentSet){
+            System.out.println(a);
+        }
+    }
+
+    public void addAssignment(Course course){
+        System.out.print("Title: ");
+        String title = sc.nextLine().trim();
+
+        while(true) {
+            System.out.print("Choose type :");
+            System.out.println("1. MCQ");
+            System.out.println("2. Fill In The Blanks");
+            System.out.println("3. True or False");
+
+            Assignment assignment = null;
+
+            switch (sc.nextLine().trim()) {
+                case "1":
+                    assignment = createMCQAssignment(title);
+                    break;
+                case "2":
+                    assignment = createFillUpAssignment(title);
+                    break;
+                case "3":
+                    assignment = createTrueOrFalseAssignment(title);
+                    break;
+                default:
+                    System.out.println("Invalid choice.");
+                    continue;
+            }
+            assignmentService.addAssignment(course.getId(), assignment);
+            System.out.println("Assignment added.");
+            break;
+        }
+    }
+
+    private Assignment createMCQAssignment(String title){
+        List<MCQ> mcqs = new ArrayList<>();
+
+        while(true){
+
+            String question;
+            while(true) {
+                System.out.println("Enter question: ");
+                 question = sc.nextLine().trim();
+                 if(!question.isEmpty()){
+                     break;
+                 }
+                System.out.println("Question cannot be blank");
+            }
+
+
+            List<String> options = new ArrayList<>();
+            System.out.println("Enter options");
+
+            while(options.size() < 4){
+                System.out.print("Option " + (options.size()+1) + " :");
+                String option = sc.nextLine().trim();
+
+                if(option.isEmpty()){
+                    System.out.println("Option cannot be blank");
+                    continue;
+                }
+                if(options.contains(option)){
+                    System.out.println("Duplicate option. Try again.");
+                    continue;
+                }
+                options.add(option);
+            }
+
+            int correctIndex ;
+
+            while(true) {
+                System.out.println("Enter correct choice index (1-4): ");
+                String indexStr = sc.nextLine().trim();
+                try{
+                    int indexInt = Integer.parseInt(indexStr);
+                    if(indexInt >= 1 && indexInt <=4){
+                        correctIndex = indexInt - 1;
+                        break;
+                    }
+                }
+                catch (NumberFormatException e) {
+                    System.out.println("Invalid input.");
+                }
+            }
+
+            mcqs.add(new MCQ(question,options,correctIndex));
+
+            while(true){
+                System.out.print("Add another question? (y/n): ");
+                String input = sc.nextLine().trim();
+
+                if(input.equalsIgnoreCase("y")){
+                    break;
+                }
+                else if(input.equalsIgnoreCase("n")){
+                    return new MCQAssignment(title, mcqs);
+                }
+                else{
+                    System.out.println("Invalid input. Please enter 'y' or 'n'.");
+                }
+            }
+        }
+    }
+
+    private Assignment createFillUpAssignment(String title){
+        List<Fill> fillUps = new ArrayList<>();
+
+        while(true){
+
+            String question;
+            while (true){
+                System.out.println("Enter question (must contain ____): ");
+                question = sc.nextLine().trim();
+                if(question.isEmpty()){
+                    System.out.println("Question cannot be blank");
+                    continue;
+                }
+                if(!question.contains("____")){
+                    System.out.println("Question must contain '____' for the blank");
+                    continue;
+                }
+                if(question.indexOf("____") != question.lastIndexOf("____")){
+                    System.out.println("Only one blank allowed.");
+                    continue;
+                }
+
+                break;
+            }
+            String answer;
+            while(true) {
+                System.out.println("Enter answer: ");
+                answer = sc.nextLine().trim();
+                if(answer.isEmpty()){
+                    System.out.println("Answer cannot be blank");
+                    continue;
+                }
+                break;
+            }
+
+            fillUps.add(new Fill(question, answer));
+
+            while(true){
+                System.out.println("Add another question? (y/n)");
+                String input = sc.nextLine().trim();
+                if(input.equalsIgnoreCase("y")){
+                    break;
+                }
+                else if(input.equalsIgnoreCase("n")){
+                    return new FillInAssignment(title, fillUps);
+                }
+                else {
+                    System.out.println("Invalid input. Please enter 'y' or 'n'.");
+                }
+            }
+
+        }
+    }
+
+
+    private Assignment createTrueOrFalseAssignment(String title){
+        List<TrueOrFalse> trueOrFalses = new ArrayList<>();
+        while(true){
+            String question ;
+            while(true){
+                System.out.println("Enter question: ");
+                question = sc.nextLine().trim();
+
+                if(question.isEmpty()){
+                    System.out.println("Question cannot be blank. Enter valid question");
+                    continue;
+                }
+
+                break;
+            }
+
+            boolean answer;
+
+            while (true){
+                System.out.println("Enter answer (true/false): ");
+                String answerStr = sc.nextLine().trim().toLowerCase();
+
+                if (answerStr.equals("true")){
+                    answer = true;
+                    break;
+                }
+
+                else if(answerStr.equals("false")){
+                    answer = false;
+                    break;
+                }
+
+                else{
+                    System.out.println("Invalid answer. Enter true or false");
+                }
+
+            }
+
+            trueOrFalses.add(new TrueOrFalse(question,answer));
+
+            while(true){
+                System.out.println("Add another question? (y/n)");
+                String input = sc.nextLine().trim();
+                if(input.equalsIgnoreCase("y")){
+                    break;
+                }
+                else if(input.equalsIgnoreCase("n")){
+                    return new TrueOrFalseAssignment(title, trueOrFalses);
+                }
+                else {
+                    System.out.println("Invalid input. Please enter 'y' or 'n'.");
+                }
+            }
+        }
+
+    }
+
+    private void removeAssignment(Course course){
+        listAssignments(course);
+
+        System.out.print("Enter Assignment ID to delete: ");
+        String assignmentId = sc.nextLine().trim();
+
+        if(assignmentId.isEmpty()){
+            System.out.println("Invalid assignment ID");
+            return;
+        }
+
+        boolean deleted = assignmentService.deleteAssignment(course.getId(),assignmentId);
+
+        if(deleted){
+            System.out.println("Assignment deleted successfully. ");
+        }
+        else{
+            System.out.println("Assignment not found");
         }
     }
 

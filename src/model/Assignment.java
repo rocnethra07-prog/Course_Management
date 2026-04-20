@@ -2,6 +2,8 @@ package model;
 
 import util.IdGenerator;
 
+import java.util.List;
+
 public abstract class Assignment {
     private String id;
     private String title;
@@ -11,7 +13,7 @@ public abstract class Assignment {
         this.id = IdGenerator.generateAssignmentID();
     }
 
-    public abstract void doAssignment();
+    public abstract int evaluate(List<String> answers);
 
     public String getId() {
         return id;
@@ -21,4 +23,7 @@ public abstract class Assignment {
         return title;
     }
 
+    public String toString(){
+        return "[ ID : "+ id + " | Title : " + this.title + " ]";
+    }
 }

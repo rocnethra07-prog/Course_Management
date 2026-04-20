@@ -12,12 +12,19 @@ public class MCQAssignment extends Assignment{
         this.listOfMCQs = listOfMCQs != null ? listOfMCQs : new ArrayList<>();
     }
 
-    public void doAssignment(){
-
-    }
-
     public List<MCQ> getListOfMCQs(){
         return listOfMCQs;
+    }
+
+    public int evaluate(List<String> answers){
+
+        int score = 0;
+        for(int i = 0; i < listOfMCQs.size(); i++){
+            if(listOfMCQs.get(i).checkAnswer(answers.get(i))){
+                score++;
+            }
+        }
+        return score;
     }
 
 }

@@ -20,4 +20,13 @@ public class MCQ {
         }
     }
 
+    public boolean checkAnswer(String input){
+        try{
+            int ans = Integer.parseInt(input) - 1;
+            return ans == correctIndex;
+        } catch(Exception e){
+            return false;
+        }
+    }
+
 }

@@ -12,4 +12,14 @@ public class TrueOrFalse {
     public void displayQuestion(){
         System.out.println(question + "(true/false): ");
     }
+
+    public boolean checkAnswer(String answerString){
+        try{
+            Boolean answerBoolean = Boolean.parseBoolean(answerString);
+            return answerBoolean == this.answer;
+        }
+        catch (RuntimeException e) {
+            return false;
+        }
+    }
 }

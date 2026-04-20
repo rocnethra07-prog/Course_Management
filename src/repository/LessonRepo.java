@@ -19,7 +19,7 @@ public class LessonRepo {
 
     public boolean deleteLesson(String courseId, String lessonId){
         Set<Lesson> lessons = lessonsStorage.get(courseId);
-        if(lessons == null) {
+        if(lessons.isEmpty()) {
             return false;
         }
 
